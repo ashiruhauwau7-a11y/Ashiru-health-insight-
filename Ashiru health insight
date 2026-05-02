@@ -1,0 +1,160 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASHIRU HEALTH INSIGHT</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f4f8fb;
+      color: #222;
+    }
+    header {
+      background: #0b6e4f;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+    nav {
+      background: #094d38;
+      padding: 10px;
+      text-align: center;
+    }
+    nav a {
+      color: white;
+      margin: 0 15px;
+      text-decoration: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .container {
+      padding: 20px;
+      max-width: 1000px;
+      margin: auto;
+    }
+    .card {
+      background: white;
+      padding: 15px;
+      margin: 15px 0;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    footer {
+      background: #0b6e4f;
+      color: white;
+      text-align: center;
+      padding: 15px;
+      margin-top: 20px;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+    }
+    button {
+      padding: 10px 15px;
+      background: #0b6e4f;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body><header>
+  <h1>ASHIRU HEALTH INSIGHT</h1>
+  <p>Medical Laboratory Science | Microbiology | Health Education</p>
+</header><nav>
+  <a onclick="showSection('home')">Home</a>
+  <a onclick="showSection('login')">Login</a>
+  <a onclick="showSection('admin')">Post Article</a>
+</nav><div class="container">  <!-- HOME -->  <div id="home" class="section">
+    <div class="card">
+      <h2>Welcome</h2>
+      <p>ASHIRU HEALTH INSIGHT is a health platform for microbiology, disease analysis, and education.</p>
+    </div><div class="card">
+  <h2>Published Articles</h2>
+  <div id="posts"></div>
+</div>
+
+  </div>  <!-- LOGIN -->  <div id="login" class="section hidden">
+    <div class="card">
+      <h2>Admin Login</h2>
+      <input type="email" id="email" placeholder="Email" />
+      <input type="password" id="password" placeholder="Password" />
+      <button onclick="login()">Login</button>
+      <p id="loginStatus"></p>
+    </div>
+  </div>  <!-- ADMIN -->  <div id="admin" class="section hidden">
+    <div class="card">
+      <h2>Post New Article</h2>
+      <input type="text" id="title" placeholder="Article Title" />
+      <textarea id="content" placeholder="Write article..."></textarea>
+      <button onclick="postArticle()">Publish</button>
+      <p id="postStatus"></p>
+    </div>
+  </div></div><footer>
+  <p>&copy; 2026 ASHIRU HEALTH INSIGHT</p>
+</footer><!-- FIREBASE (ADD YOUR CONFIG BELOW) --><script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js"></script><script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js"></script><script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js"></script><script>
+// TODO: Replace with your Firebase config
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+function showSection(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+
+function login(){
+  const email = document.getElementById('email').value;
+  const password = document.getElementById('password').value;
+
+  auth.signInWithEmailAndPassword(email,password)
+    .then(()=>{
+      document.getElementById('loginStatus').innerText = "Login successful";
+      showSection('admin');
+    })
+    .catch(err=>{
+      document.getElementById('loginStatus').innerText = err.message;
+    });
+}
+
+function postArticle(){
+  const title = document.getElementById('title').value;
+  const content = document.getElementById('content').value;
+
+  db.collection("articles").add({
+    title,
+    content,
+    date: new Date()
+  }).then(()=>{
+    document.getElementById('postStatus').innerText = "Posted successfully";
+    loadPosts();
+  });
+}
+
+function loadPosts(){
+  const postsDiv = document.getElementById('posts');
+  postsDiv.innerHTML = "";
+
+  db.collection("articles").orderBy("date","desc").get()
+    .then(snapshot=>{
+      snapshot.forEach(doc=>{
+        const data = doc.data();
+        postsDiv.innerHTML += `<div class='card'><h3>${data.title}</h3><p>${data.content}</p></div>`;
+      });
+    });
+}
+
+loadPosts();
+</script></body>
+</html>
